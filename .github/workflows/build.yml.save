@@ -1,0 +1,40 @@
+
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  kernel:
+    runs-on: ubuntu-24.0    steps:
+      - uses: actions/checkout@v4
+      - name: Alat build
+        run: |
+          sudo apt-get update
+          sudo apt-genstall -y bc bison flex libssl-dev libelf-dev dwarves cpio zip gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 20
+      - name: Source
+        run: |
+          G=https://github.com/FlopKernel-Series/android_kernel_xiaomi_sm6125
+          git clone --filter=blob:none $G-5.15 ../kernel
+          git clone --depth=1 $G-modules-5.15 ../sm6125-modules
+          git clone --depth=1 $G-devicetrees-5.15 ../sm6125-devicetrees
+          git -C ../kernel checkout c1cd84f83c81
+      - name: Patch
+        run: git -C ../kernel apply --verbose "$GITHUB_WORKSPACE/legacy-ice-fbe-5_15.patch"
+      - name: Build
+        run: |
+          cd ../kernel
+          mkdir out
+          cp "$GITHUB_WORKSPACE/floppy.config" out/.config
+          M="make O=out ARCH=arm64 LLVM=-20 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-"
+          $M olddefconfig
+          $M -j$(nproc) Image.gz
+      - name: Kemas zip
+        run: |
+          cp ../kernel/out/arch/arm64/boot/Image.gz .
+          cp base.zip Floppy-v3.0b-legacyICE.zip
+          zip Floppy-v3.0b-legacyICE.zip Image.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel
+          path: Floppy-v3.0b-legacyICE.zip
