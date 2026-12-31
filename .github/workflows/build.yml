@@ -14,8 +14,8 @@ jobs:
           sudo ./llvm.sh 20
       - name: Source
         run: |
-          G=https://github.com
-          git clone --filter=blob:none https://github.com ../kernel
+          G=https://github.com/FlopKernel-Series/android_kernel_xiaomi_sm6125
+          git clone --filter=blob:none https://github.com/FlopKernel-Series/flop_trinket-mi_kernel-5.15 ../kernel
           git clone --depth=1 $G-modules-5.15 ../sm6125-modules
           git clone --depth=1 $G-devicetrees-5.15 ../sm6125-devicetrees
           git -C ../kernel checkout c1cd84f83c81
