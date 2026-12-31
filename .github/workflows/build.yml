@@ -8,7 +8,7 @@ jobs:
       - name: Alat build
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev make libc6-dev libncurses5-dev curl wget zip unzip python3 clang lld llvm gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zlib1g-dev make libc6-dev libncurses5-dev curl wget zip unzip python3 clang lld llvm gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
       - name: Source
         run: |
           G=https://github.com/FlopKernel-Series/android_kernel_xiaomi_sm6125
