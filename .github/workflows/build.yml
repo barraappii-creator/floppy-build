@@ -8,7 +8,10 @@ jobs:
       - name: Alat build
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev dwarves zlib1g-dev make libc6-dev libncurses5-dev curl wget zip unzip python3 clang lld llvm gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev dwarves zlib1g-dev make libc6-dev libncurses5-dev curl wget zip unzip python3 lsb-release software-properties-common gnupg
+          wget -q https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 24
       - name: Source
         run: |
           G=https://github.com/FlopKernel-Series/android_kernel_xiaomi_sm6125
@@ -23,18 +26,18 @@ jobs:
           cd ../kernel
           mkdir out
           cp "$GITHUB_WORKSPACE/floppy.config" out/.config
-          M="make O=out ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
+          M="make O=out ARCH=arm64 LLVM=-24 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
           $M olddefconfig
           $M -j$(nproc) Image.gz
       - name: Kemas zip
         run: |
           cp ../kernel/out/arch/arm64/boot/Image.gz .
-          cp base.zip Floppy-v3.0b-legacyICE.zip
+          cp base.zip Floppy-v3.0b-Clang24-legacyICE.zip
           unzip -p base.zip anykernel.sh > anykernel.sh
           sed -i 's/write_boot;/cp -f "$AKHOME\/dtb" "$SPLITIMG\/kernel_dtb"\nwrite_boot;/g' anykernel.sh
           sed -i 's/flash_boot;/cp -f "$AKHOME\/dtb" "$SPLITIMG\/kernel_dtb"\nflash_boot;/g' anykernel.sh
-          zip Floppy-v3.0b-legacyICE.zip Image.gz anykernel.sh
+          zip Floppy-v3.0b-Clang24-legacyICE.zip Image.gz anykernel.sh
       - uses: actions/upload-artifact@v4
         with:
           name: kernel
-          path: Floppy-v3.0b-legacyICE.zip
+          path: Floppy-v3.0b-Clang24-legacyICE.zip
