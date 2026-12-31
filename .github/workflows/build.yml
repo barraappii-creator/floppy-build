@@ -12,6 +12,7 @@ jobs:
           wget -q https://apt.llvm.org/llvm.sh
           chmod +x llvm.sh
           sudo ./llvm.sh 24
+          sudo apt-get install -y clang-24 lld-24 llvm-24
       - name: Source
         run: |
           G=https://github.com/FlopKernel-Series/android_kernel_xiaomi_sm6125
@@ -26,7 +27,7 @@ jobs:
           cd ../kernel
           mkdir out
           cp "$GITHUB_WORKSPACE/floppy.config" out/.config
-          M="make O=out ARCH=arm64 LLVM=-24 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
+          M="make O=out ARCH=arm64 LLVM=-24 LLVM_IAS=1 KCFLAGS="-Wno-error" CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
           $M olddefconfig
           $M -j$(nproc) Image.gz
       - name: Kemas zip
