@@ -4,43 +4,21 @@ jobs:
   kernel:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
       - name: Alat build
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev dwarves zlib1g-dev make libc6-dev libncurses5-dev curl wget zip unzip python3 lsb-release software-properties-common gnupg
-          wget -q https://apt.llvm.org/llvm.sh
-          chmod +x llvm.sh
-          sudo ./llvm.sh 24
-          sudo apt-get install -y lld-24 llvm-24
-          echo /usr/lib/llvm-24/bin >> "$GITHUB_PATH"
-          sudo apt-get install -y clang-24 lld-24 llvm-24
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev zlib1g-dev dwarves cpio kmod lz4 brotli zip aria2 python3 curl binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
       - name: Source
         run: |
           G=https://github.com/FlopKernel-Series/android_kernel_xiaomi_sm6125
-          git clone --filter=blob:none https://github.com/FlopKernel-Series/flop_trinket-mi_kernel-5.15 ../kernel
-          git clone --depth=1 $G-modules-5.15 ../sm6125-modules
-          git clone --depth=1 $G-devicetrees-5.15 ../sm6125-devicetrees
-          git -C ../kernel checkout c1cd84f83c81
-      - name: Patch
-        run: git -C ../kernel apply --verbose "$GITHUB_WORKSPACE"/*.patch
+          git clone --filter=blob:none https://github.com/FlopKernel-Series/flop_trinket-mi_kernel-5.15 kernel
+          git clone --depth=1 $G-modules-5.15 sm6125-modules
+          git clone --depth=1 $G-devicetrees-5.15 sm6125-devicetrees
+          git -C kernel checkout 320fc1520452
       - name: Build
-        run: |
-          cd ../kernel
-          mkdir out
-          cp "$GITHUB_WORKSPACE/floppy.config" out/.config
-          M="make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error" CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi-"
-          $M olddefconfig
-          $M -j$(nproc) Image.gz
-      - name: Kemas zip
-        run: |
-          cp ../kernel/out/arch/arm64/boot/Image.gz .
-          cp base.zip Floppy-v3.0b-Clang24-legacyICE.zip
-          unzip -p base.zip anykernel.sh > anykernel.sh
-          sed -i 's/write_boot;/cp -f "$AKHOME\/dtb" "$SPLITIMG\/kernel_dtb"\nwrite_boot;/g' anykernel.sh
-          sed -i 's/flash_boot;/cp -f "$AKHOME\/dtb" "$SPLITIMG\/kernel_dtb"\nflash_boot;/g' anykernel.sh
-          zip Floppy-v3.0b-Clang24-legacyICE.zip Image.gz anykernel.sh
+        working-directory: kernel
+        run: USE_CCACHE=0 bash build/ckbuild.sh ginkgo s
       - uses: actions/upload-artifact@v4
         with:
           name: kernel
-          path: Floppy-v3.0b-Clang24-legacyICE.zip
+          path: kernel/build/*.zip
